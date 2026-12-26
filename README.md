@@ -52,3 +52,26 @@ py src\04_final_eval.py
 ## Limitations & Next Steps
 * **Anonymised Genes:** UCI Dataset #401 anonymises gene names (`gene_0`-`gene_20530`). Stage 2 extends this pipeline to UCSC Xena TCGA Pan-Cancer data with real HGNC gene symbols for biological marker validation.
 * **Primary Tissue Separability:** Primary tumor tissues have strongly distinct transcriptomes; harder clinical tasks include intra-cancer subtyping (e.g., BRCA PAM50 subtypes) and external cohort validation.
+
+---
+
+## Stage 2: Biological Validation with Real HGNC Gene Symbols (UCSC Xena TCGA)
+
+To overcome the anonymised features in Stage 1, the same leakage-free pipeline (`SimpleImputer` -> `VarianceThreshold` -> `StandardScaler` -> `LogisticRegression`) was applied to **UCSC Xena TCGA Pan-Cancer (PANCAN)** batch-effects-normalized RNA-Seq data (`Primary Tumor` samples across the same 5 cancer types, held-out test set $n = 619$).
+
+### Stage 2 Held-Out Test Results
+* **Test Accuracy:** `99.52%` (616 / 619)
+* **Test Macro-F1:** `0.9948`
+
+### Top 5 Real Human Marker Genes Per Cancer Type
+| Cancer Type | Top 5 Model-Selected HGNC Genes | Biological Sanity-Check |
+| :--- | :--- | :--- |
+| **BRCA** | `EN1`, `LMX1B`, `GATA3`, `TRPS1`, `SCGB2A2` | `GATA3`, `TRPS1`, `SCGB2A2` (Mammaglobin-A) are canonical breast markers |
+| **COAD** | `MAB21L2`, `CDX1`, `MEP1A`, `SPINK4`, `GUCY2C` | `CDX1` and `GUCY2C` are classic intestinal/colonic markers |
+| **KIRC** | `C14orf105`, `SLC22A2`, `POU3F3`, `CDH16`, `ACSM2A` | `CDH16` (Ksp-cadherin) and `SLC22A2` are kidney-specific markers |
+| **LUAD** | `SFTA3`, `SFTPB`, `SFTPA1`, `NKX2-1`, `SCGB3A2` | `NKX2-1` (TTF-1) and surfactant genes (`SFTPB`, `SFTPA1`) are classic lung markers |
+| **PRAD** | `KLK2`, `KLK3`, `TMEFF2`, `PCA3`, `LMAN1L` | `KLK3` (PSA) and `PCA3` are gold-standard prostate cancer markers |
+
+### Stage 2 Visualizations
+![Stage 2 Confusion Matrix](results/stage2/01_stage2_confusion_matrix.png)
+![Stage 2 Top 20 Real Genes](results/stage2/02_stage2_top20_real_genes.png)
